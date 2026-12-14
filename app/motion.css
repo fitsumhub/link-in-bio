@@ -1,0 +1,252 @@
+/* ============================================================
+   Motion layer
+   One rhythm for the whole site: short fades for feedback,
+   longer rises for sections, and a slow ambient drift that
+   never competes with reading. Everything here is transform
+   and opacity only, and every piece stops under
+   prefers-reduced-motion.
+   ============================================================ */
+
+@keyframes mb-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes mb-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mb-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes mb-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(26px, -30px, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-18px, 20px, 0) scale(0.96);
+  }
+}
+
+@keyframes mb-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0);
+  }
+}
+
+@keyframes mb-sway {
+  0%,
+  100% {
+    transform: rotate(var(--mb-rotate, 0deg)) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(var(--mb-rotate, 0deg)) translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes mb-gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes mb-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.12);
+  }
+}
+
+/* Scroll progress reads the page scroll directly in CSS. */
+.hp-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  background: linear-gradient(90deg, #2b44ff, #ff5b3b 55%, #14110f);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .hp-progress {
+    animation: mb-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes mb-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Hero entrance: a staggered fade in place, then everything is still. */
+.hp-hero__copy > * {
+  animation: mb-fade 520ms ease-out both;
+}
+
+.hp-hero__copy > :nth-child(1) {
+  animation-delay: 40ms;
+}
+.hp-hero__copy > :nth-child(2) {
+  animation-delay: 110ms;
+}
+.hp-hero__copy > :nth-child(3) {
+  animation-delay: 190ms;
+}
+.hp-hero__copy > :nth-child(4) {
+  animation-delay: 260ms;
+}
+.hp-hero__copy > :nth-child(5) {
+  animation-delay: 330ms;
+}
+.hp-hero__copy > :nth-child(6) {
+  animation-delay: 400ms;
+}
+
+.hp-wall__tilt {
+  animation: mb-rise 900ms cubic-bezier(0.2, 0.7, 0.3, 1) 180ms both;
+}
+
+.hp-wall__col {
+  animation: mb-float 7s ease-in-out infinite;
+}
+
+.hp-wall__col--1 {
+  animation-duration: 8.5s;
+}
+.hp-wall__col--2 {
+  animation-duration: 7s;
+  animation-delay: -1.8s;
+}
+.hp-wall__col--3 {
+  animation-duration: 9.4s;
+  animation-delay: -3.4s;
+}
+
+/* The hero's ambient colour comes from its own gradient and ::after orb. */
+
+.hp-hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.hp-hero > .hp-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* Section blocks rise as they enter, in CSS only. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hp-sec > .hp-wrap,
+    .hp-panel {
+      animation: mb-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 8% cover 26%;
+    }
+
+    .hp-sec--tight > .hp-wrap {
+      animation-range: entry 14% cover 34%;
+    }
+  }
+}
+
+/* Cards and floating shapes. */
+.hp-review,
+.hp-made {
+  transition:
+    transform 240ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    box-shadow 240ms ease,
+    border-color 240ms ease;
+}
+
+.hp-cube {
+  animation: mb-float 11s ease-in-out infinite;
+}
+
+.hp-sphere {
+  animation: mb-float 9s ease-in-out infinite;
+}
+
+.hp-sphere--violet {
+  animation-delay: -2.5s;
+}
+
+.hp-wall__glow {
+  animation: mb-pulse 9s ease-in-out infinite;
+}
+
+/* Primary buttons lift onto their ink shadow, never bounce. */
+.hp-pill,
+.hp .start-form__button {
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.hp-pill:hover {
+  transform: translate(-2px, -2px);
+}
+
+.hp .start-form__button:hover {
+  transform: translate(-1px, -1px);
+}
+
+.hp-pill:active,
+.hp .start-form__button:active {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-progress,
+  .hp-hero__copy > *,
+  .hp-wall__tilt,
+  .hp-wall__col,
+  .hp-cube,
+  .hp-sphere,
+  .hp-wall__glow {
+    animation: none !important;
+  }
+
+  .hp-progress {
+    display: none;
+  }
+}
